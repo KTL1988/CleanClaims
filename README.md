@@ -1,41 +1,18 @@
-# CleanClaims Sales Academy — Vercel Ready
+# Clean Claims Sales Academy — Perfect GitHub Upload Version
 
-This package is set up for a simple Vercel deployment.
+This version is intentionally flat so GitHub upload will not lose the `src/` folder.
 
-## Easiest deployment path
+Upload every file in this folder directly to the root of your GitHub repository.
 
-1. Create a GitHub repository.
-2. Upload everything inside this folder to the repository.
-3. Go to Vercel → Add New Project → Import your GitHub repo.
-4. Vercel should auto-detect Vite.
-5. Use these settings if asked:
-   - Framework: Vite
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
-   - Install Command: `npm install`
-6. Click Deploy.
+Files that should appear in GitHub:
+- App.jsx
+- main.jsx
+- index.html
+- package.json
+- vite.config.js
+- vercel.json
+- .gitignore
 
-## AI roleplay setup
+Then redeploy in Vercel.
 
-The app will still load without an API key. The AI roleplay screen will show a friendly setup message until you add the key.
-
-In Vercel:
-
-Project → Settings → Environment Variables
-
-Add:
-
-`ANTHROPIC_API_KEY=your_key_here`
-
-Then redeploy.
-
-## Local testing
-
-```bash
-npm install
-npm run dev
-```
-
-Open the local URL Vite gives you, usually:
-
-`http://localhost:5173`
+The AI roleplay has a safe demo fallback, so the app will still load and test even without an Anthropic API key.

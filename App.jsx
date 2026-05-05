@@ -728,6 +728,8 @@ The 12 videos are organized in two sections below. Watch Section A first (Field 
 
 // ── API ROLEPLAY ───────────────────────────────────
 async function callClaude(messages, systemPrompt) {
+  // Hosted demo-safe AI fallback.
+  // If the Vercel API key/function is missing, the app still works for testing.
   try {
     const response = await fetch("/api/anthropic", {
       method: "POST",
@@ -740,38 +742,25 @@ async function callClaude(messages, systemPrompt) {
       }),
     });
 
-    // Capture the raw response text first so we can show it on error
     const rawText = await response.text();
-    let data;
-    try {
-      data = JSON.parse(rawText);
-    } catch (parseErr) {
-      console.error("[Roleplay] Could not parse API response as JSON:", rawText);
-      return `⚠️ The AI returned an unreadable response (HTTP ${response.status}). Open the browser console for details.`;
-    }
+    let data = null;
+    try { data = JSON.parse(rawText); } catch {}
 
-    if (!response.ok) {
-      const errMsg = data?.error?.message || data?.message || `HTTP ${response.status}`;
-      console.error("[Roleplay] API error:", response.status, data);
-      return `⚠️ AI error (${response.status}): ${errMsg}`;
+    if (response.ok && data?.content) {
+      const text = (data.content || [])
+        .filter(b => b.type === "text" && b.text)
+        .map(b => b.text)
+        .join("
+")
+        .trim();
+      if (text) return text;
     }
-
-    // Walk all content blocks and pull text out — first block isn't always text
-    const text = (data.content || [])
-      .filter(b => b.type === "text" && b.text)
-      .map(b => b.text)
-      .join("\n")
-      .trim();
-
-    if (!text) {
-      console.error("[Roleplay] No text in API response:", data);
-      return "⚠️ The AI returned no text. Try sending your message again.";
-    }
-    return text;
   } catch (err) {
-    console.error("[Roleplay] Network/fetch error:", err);
-    return `⚠️ Connection error: ${err.message || err}. Check your internet and try again.`;
+    console.warn("AI endpoint unavailable; using demo fallback.", err);
   }
+
+  const lastUserMessage = messages?.filter(m => m.role === "user").at(-1)?.content || "";
+  return `Demo mode response: I hear you. Before we talk software, help me understand what happens on your average water loss when the carrier asks for moisture documentation or updated photos. Where does your team usually lose the most time right now?`;
 }
 
 // ── DM ROLEPLAY OBJECTIONS (rotates per session) ────
